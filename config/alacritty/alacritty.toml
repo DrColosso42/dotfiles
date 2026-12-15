@@ -1,0 +1,46 @@
+# Alacritty Configuration
+
+import = ["~/.config/alacritty/rose-pine-moon.toml"]
+
+[window]
+# Window opacity (0.0 - 1.0) - solid for performance
+opacity = 1.0
+
+# Padding
+[window.padding]
+x = 5
+y = 5
+
+# Font configuration
+[font]
+size = 12.0
+
+[font.normal]
+family = "JetBrains Mono"
+style = "Regular"
+
+[font.bold]
+family = "JetBrains Mono"
+style = "Bold"
+
+[font.italic]
+family = "JetBrains Mono"
+style = "Italic"
+
+# Scrolling
+[scrolling]
+history = 10000
+
+# Cursor
+[cursor.style]
+shape = "Block"
+blinking = "Off"
+
+# Shell
+[shell]
+program = "/usr/bin/zsh"
+
+[[keyboard.bindings]]
+key = "Return"
+mods = "Shift"
+chars = "\u001b\r"

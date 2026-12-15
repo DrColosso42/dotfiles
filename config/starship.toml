@@ -1,0 +1,304 @@
+[character]
+success_symbol = "[>](bold green)"
+error_symbol = "[x](bold red)"
+vimcmd_symbol = "[<](bold green)"
+
+[git_commit]
+tag_symbol = " tag "
+
+[git_status]
+ahead = ">"
+behind = "<"
+diverged = "<>"
+renamed = "r"
+deleted = "x"
+
+[aws]
+symbol = "aws "
+
+[azure]
+symbol = "az "
+
+[buf]
+symbol = "buf "
+
+[bun]
+disabled = true
+symbol = "bun "
+
+[c]
+disabled = true
+symbol = "C "
+
+[cpp]
+disabled = true
+symbol = "C++ "
+
+[cobol]
+disabled = true
+symbol = "cobol "
+
+[conda]
+symbol = "conda "
+
+[container]
+symbol = "container "
+
+[crystal]
+disabled = true
+symbol = "cr "
+
+[cmake]
+symbol = "cmake "
+
+[daml]
+disabled = true
+symbol = "daml "
+
+[dart]
+disabled = true
+symbol = "dart "
+
+[deno]
+disabled = true
+symbol = "deno "
+
+[dotnet]
+disabled = true
+symbol = ".NET "
+
+[directory]
+read_only = " ro"
+
+[docker_context]
+symbol = "docker "
+
+[elixir]
+disabled = true
+symbol = "exs "
+
+[elm]
+disabled = true
+symbol = "elm "
+
+[fennel]
+disabled = true
+symbol = "fnl "
+
+[fossil_branch]
+symbol = "fossil "
+
+[gcloud]
+symbol = "gcp "
+
+[git_branch]
+symbol = "git "
+
+[gleam]
+disabled = true
+symbol = "gleam "
+
+[golang]
+disabled = true
+symbol = "go "
+
+[gradle]
+disabled = true
+symbol = "gradle "
+
+[guix_shell]
+symbol = "guix "
+
+[haskell]
+disabled = true
+symbol = "haskell "
+
+[helm]
+symbol = "helm "
+
+[hg_branch]
+symbol = "hg "
+
+[java]
+disabled = true
+symbol = "java "
+detect_extensions = ["java", "class", "gradle", "jar", "cljs", "cljc"]
+detect_files = ["pom.xml", "build.gradle.kts", "build.sbt", ".java-version", ".deps.edn", "project.clj", "build.boot", ".sdkmanrc"]
+detect_folders = ["src/main/java", "src/test/java"]
+
+[julia]
+disabled = true
+symbol = "jl "
+
+[kotlin]
+disabled = true
+symbol = "kt "
+
+[lua]
+disabled = true
+symbol = "lua "
+
+[nodejs]
+disabled = true
+symbol = "nodejs "
+
+[memory_usage]
+symbol = "memory "
+
+[meson]
+symbol = "meson "
+
+[nats]
+symbol = "nats "
+
+[nim]
+disabled = true
+symbol = "nim "
+
+[nix_shell]
+symbol = "nix "
+
+[ocaml]
+disabled = true
+symbol = "ml "
+
+[opa]
+disabled = true
+symbol = "opa "
+
+[os.symbols]
+AIX = "aix "
+Alpaquita = "alq "
+AlmaLinux = "alma "
+Alpine = "alp "
+Amazon = "amz "
+Android = "andr "
+Arch = "rch "
+Artix = "atx "
+Bluefin = "blfn "
+CachyOS = "cach "
+CentOS = "cent "
+Debian = "deb "
+DragonFly = "dfbsd "
+Emscripten = "emsc "
+EndeavourOS = "ndev "
+Fedora = "fed "
+FreeBSD = "fbsd "
+Garuda = "garu "
+Gentoo = "gent "
+HardenedBSD = "hbsd "
+Illumos = "lum "
+Kali = "kali "
+Linux = "lnx "
+Mabox = "mbox "
+Macos = "mac "
+Manjaro = "mjo "
+Mariner = "mrn "
+MidnightBSD = "mid "
+Mint = "mint "
+NetBSD = "nbsd "
+NixOS = "nix "
+Nobara = "nbra "
+OpenBSD = "obsd "
+OpenCloudOS = "ocos "
+openEuler = "oeul "
+openSUSE = "osuse "
+OracleLinux = "orac "
+Pop = "pop "
+Raspbian = "rasp "
+Redhat = "rhl "
+RedHatEnterprise = "rhel "
+RockyLinux = "rky "
+Redox = "redox "
+Solus = "sol "
+SUSE = "suse "
+Ubuntu = "ubnt "
+Ultramarine = "ultm "
+Unknown = "unk "
+Uos = "uos "
+Void = "void "
+Windows = "win "
+
+[package]
+symbol = "pkg "
+
+[perl]
+disabled = true
+symbol = "pl "
+
+[php]
+disabled = true
+symbol = "php "
+
+[pijul_channel]
+symbol = "pijul "
+
+[pixi]
+symbol = "pixi "
+
+[pulumi]
+symbol = "pulumi "
+
+[purescript]
+disabled = true
+symbol = "purs "
+
+[python]
+disabled = true
+symbol = "py "
+detect_extensions = ["py", "pyi", "pyc", "pyo", "pyw", "ipynb"]
+detect_files = ["requirements.txt", "setup.py", "pyproject.toml", "Pipfile", "tox.ini", "setup.cfg", "environment.yml", "pipfile", "poetry.lock"]
+detect_folders = ["venv", "env", ".env", ".venv"]
+
+[quarto]
+symbol = "quarto "
+
+[raku]
+disabled = true
+symbol = "raku "
+
+[rlang]
+disabled = true
+symbol = "r "
+
+[ruby]
+disabled = true
+symbol = "rb "
+
+[rust]
+disabled = true
+symbol = "rs "
+
+[scala]
+disabled = true
+symbol = "scala "
+
+[spack]
+symbol = "spack "
+
+[solidity]
+disabled = true
+symbol = "solidity "
+
+[status]
+symbol = "[x](bold red) "
+
+[sudo]
+symbol = "sudo "
+
+[swift]
+disabled = true
+symbol = "swift "
+
+[typst]
+symbol = "typst "
+
+[terraform]
+symbol = "terraform "
+
+[zig]
+disabled = true
+symbol = "zig "
+
+[line_break]
+disabled = true

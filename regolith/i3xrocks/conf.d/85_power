@@ -1,0 +1,10 @@
+# Power consumption indicator
+#
+# Displays current power consumption in watts and charging status
+# Power consumption indicator
+#
+# Displays current power consumption in watts and charging status
+[power]
+command=$HOME/.config/regolith3/i3xrocks/scripts/power
+interval=5
+markup=pango

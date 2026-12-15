@@ -1,0 +1,9 @@
+###############################################################################
+# Move Workspace Between Monitors
+###############################################################################
+
+# Move workspace to left monitor
+bindsym $mod+Shift+comma move workspace to output left
+
+# Move workspace to right monitor
+bindsym $mod+Shift+period move workspace to output right

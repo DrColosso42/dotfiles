@@ -1,0 +1,88 @@
+!regolith.look.path: /usr/share/regolith-look/gruvbox
+
+! Cursor settings - normal size
+Xcursor.theme: Adwaita
+Xcursor.size: 16
+
+! GTK theme - dark mode
+Gtk/ThemeName: Adwaita-dark
+Gtk/ApplicationPreferDarkTheme: 1
+gtk.theme_name: Adwaita-dark
+gtk.application_prefer_dark_theme: 1
+
+! Set bar position to bottom
+wm.bar.position: bottom
+
+! Bar colors - solid for performance (no picom)
+wm.bar.background.color: #1e1e1e
+wm.bar.separator.color: #ffffff
+wm.bar.workspace.focused.background.color: #3c3836
+wm.bar.workspace.focused.border.color: #3c3836
+wm.bar.workspace.active.background.color: #3c3836
+wm.bar.workspace.active.border.color: #3c3836
+wm.bar.workspace.inactive.background.color: #1e1e1e
+wm.bar.workspace.inactive.border.color: #1e1e1e
+wm.bar.workspace.urgent.background.color: #80cc241d
+wm.bar.workspace.urgent.border.color: #80cc241d
+
+! Window borders - thin and gray
+wm.window.border.size: 1
+wm.floatingwindow.border.size: 1
+wm.client.focused.color.child_border: #999999
+wm.client.focused.color.border: #999999
+wm.client.focused.color.background: #000000
+wm.client.focused.color.indicator: #999999
+wm.client.focused_inactive.color.child_border: #666666
+wm.client.focused_inactive.color.border: #666666
+wm.client.focused_inactive.color.background: #000000
+wm.client.unfocused.color.child_border: #333333
+wm.client.unfocused.color.border: #333333
+wm.client.unfocused.color.background: #000000
+
+! Gaps - add bottom gap for bar
+wm.gaps.inner.size: 6
+wm.gaps.outer.size: 0
+
+! Always show borders and gaps (not hide when single window)
+wm.hide.edge.borders: none
+wm.gaps.smart: off
+regolith.look.path: /usr/share/regolith-look/rose-pine-moon
+! Status bar glyph overrides (rose-pine-moon defines empty; restored from gruvbox)
+i3xrocks.label.thermometer: 
+i3xrocks.label.wifi: 
+i3xrocks.label.wired: 
+i3xrocks.label.up: 
+i3xrocks.label.dn: 
+i3xrocks.label.cpu: 
+i3xrocks.label.disk: 
+i3xrocks.label.battery100: 
+i3xrocks.label.battery80: 
+i3xrocks.label.battery50: 
+i3xrocks.label.battery20: 
+i3xrocks.label.battery0: 
+i3xrocks.label.batterycharging: 
+i3xrocks.label.batteryac: 
+i3xrocks.label.batteryunknown: 
+i3xrocks.label.time: 
+i3xrocks.label.mediaplaying: 
+i3xrocks.label.mediapaused: 
+i3xrocks.label.notify.none: 
+i3xrocks.label.notify.some: 
+i3xrocks.label.notify.error: 
+i3xrocks.label.help: 
+i3xrocks.label.sound: 
+i3xrocks.label.mute: 
+i3xrocks.label.memory: 
+i3xrocks.label.on: 
+i3xrocks.label.off: 
+i3xrocks.label.capslock: 
+i3xrocks.label.numlock: 
+i3xrocks.weather.error_message: 
+i3xrocks.label.next-workspace-widget: 
+i3xrocks.label.app_launcher: 
+
+! Force Nerd Font for status bar so PUA glyphs render correctly
+i3xrocks.value.font: Hack Nerd Font 12
+
+! Window title font
+wm.font: Inter 11

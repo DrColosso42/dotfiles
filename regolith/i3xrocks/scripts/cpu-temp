@@ -1,0 +1,57 @@
+#!/bin/bash
+# CPU Temperature blocklet for Regolith
+# Shows current CPU package temperature
+
+LABEL_COLOR=${label_color:-$(xrescat i3xrocks.label.color "#7B8394")}
+VALUE_FONT=${font:-$(xrescat i3xrocks.value.font "Source Code Pro Medium 13")}
+VALUE_COLOR=${value_color:-$(xrescat i3xrocks.value.color "white")}
+BUTTON=${button:-}
+
+# Warning and critical thresholds (in Celsius)
+WARN_TEMP=${warn:-70}
+CRIT_TEMP=${crit:-85}
+
+# Get CPU temperature
+get_cpu_temp() {
+    local temp_raw=0
+
+    # Try to find acpitz thermal zone (more reliable)
+    for zone in /sys/class/thermal/thermal_zone*/; do
+        if [ "$(cat ${zone}type 2>/dev/null)" = "acpitz" ]; then
+            temp_raw=$(cat ${zone}temp 2>/dev/null || echo 0)
+            break
+        fi
+    done
+
+    # Fallback to first thermal zone if x86_pkg_temp not found
+    if [ "$temp_raw" -eq 0 ] && [ -f /sys/class/thermal/thermal_zone0/temp ]; then
+        temp_raw=$(cat /sys/class/thermal/thermal_zone0/temp 2>/dev/null || echo 0)
+    fi
+
+    # Convert millidegrees to degrees
+    local temp=$((temp_raw / 1000))
+
+    # Determine color based on temperature
+    if [ "$temp" -ge "$CRIT_TEMP" ]; then
+        VALUE_COLOR="#FF5555"  # Red for critical
+    elif [ "$temp" -ge "$WARN_TEMP" ]; then
+        VALUE_COLOR="#FFFF55"  # Yellow for warning
+    fi
+
+    # Temperature icon (thermometer)
+    LABEL_ICON=$(xrescat i3xrocks.label.thermometer "")
+
+    # Format output
+    ICON_SPAN="<span font_desc=\"${VALUE_FONT}\" color=\"${LABEL_COLOR}\">${LABEL_ICON}</span>"
+    VALUE_SPAN="<span font_desc=\"${VALUE_FONT}\" color=\"${VALUE_COLOR}\"> ${temp}°C</span>"
+
+    echo "${ICON_SPAN}${VALUE_SPAN}"
+}
+
+get_cpu_temp
+
+# Handle click action - open system monitor
+if [[ "x${BUTTON}" == "x1" ]]; then
+    ACTION=$(xrescat i3xrocks.action.cpu-temp "/usr/bin/gnome-system-monitor --class=floating_window")
+    /usr/bin/i3-msg -q exec "$ACTION"
+fi

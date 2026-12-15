@@ -1,0 +1,18 @@
+#!/bin/bash
+# VPN blocklet — on/off (ne ime profila). Ista boja za oba, "on" bold.
+
+LABEL_COLOR=${label_color:-$(xrescat i3xrocks.label.color "#7B8394")}
+VALUE_FONT=${font:-$(xrescat i3xrocks.value.font "Source Code Pro Medium 13")}
+VALUE_COLOR=${value_color:-$(xrescat i3xrocks.value.color "white")}
+ICON=$(printf '\xef\x84\xb2')   # isti lock glyph koji koristi original (renderuje se)
+
+if LC_ALL=C nmcli -t -f TYPE connection show --active 2>/dev/null | grep -qiE '^(vpn|tun|tap|wireguard)$'; then
+    STATE="on"
+    WEIGHT=" weight=\"bold\""
+else
+    STATE="off"
+    WEIGHT=""
+fi
+
+echo "<span color=\"${LABEL_COLOR}\" font_desc=\"${VALUE_FONT}\">${ICON} </span><span font_desc=\"${VALUE_FONT}\" color=\"${VALUE_COLOR}\"${WEIGHT}>${STATE}</span>"
+echo "<span color=\"${LABEL_COLOR}\" font_desc=\"${VALUE_FONT}\">${ICON}</span>"   # short text

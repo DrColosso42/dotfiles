@@ -1,0 +1,12 @@
+## Autostart applications
+
+# Dunst - notification daemon
+exec --no-startup-id dunst
+
+# Redshift - eye protection (blue light filter)
+exec --no-startup-id redshift-gtk
+
+# Flameshot - screenshot tool
+exec --no-startup-id flameshot
+
+# Nitrogen - handled by systemd user service (nitrogen.service)

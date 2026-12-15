@@ -1,0 +1,77 @@
+/* GTK3 CSS overrides for better context menu styling in Regolith */
+
+/* Context menu improvements */
+.context-menu,
+menu,
+.menu {
+    border: 1px solid #3c3836;
+    border-radius: 4px;
+    background-color: #282828;
+    color: #ebdbb2;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    padding: 4px 0;
+}
+
+/* Menu items */
+menuitem,
+.menuitem {
+    padding: 6px 12px;
+    transition: all 0.2s ease;
+}
+
+menuitem:hover,
+.menuitem:hover {
+    background-color: #458588;
+    color: #ebdbb2;
+}
+
+/* Separator lines in menus */
+separator,
+.separator {
+    background-color: #3c3836;
+    min-height: 1px;
+    margin: 4px 8px;
+}
+
+/* Remove ugly default borders */
+window.popup {
+    border: none;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* Fix tooltip styling */
+tooltip {
+    border: 1px solid #3c3836;
+    border-radius: 4px;
+    background-color: #1d2021;
+    color: #ebdbb2;
+    padding: 6px 8px;
+}
+
+/* Nautilus-specific context menu fixes - minimal styling */
+.nautilus-window popover,
+.nautilus-window popover.background {
+    border: none;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+}
+
+/* Nautilus context menu items - clean appearance */
+.nautilus-window popover modelbutton,
+.nautilus-window popover menuitem {
+    padding: 6px 8px;
+    border-radius: 0;
+    margin: 0;
+    background-color: #282828;
+    color: #ebdbb2;
+    border: none;
+}
+
+.nautilus-window popover modelbutton:hover,
+.nautilus-window popover menuitem:hover {
+    background-color: #458588;
+    color: #ebdbb2;
+}

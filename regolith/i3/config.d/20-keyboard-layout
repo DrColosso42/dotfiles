@@ -1,0 +1,15 @@
+###############################################################################
+# Keyboard Layout Switching via GNOME gsettings
+###############################################################################
+
+# Alt+Shift to toggle between layouts (using GNOME's input source switching)
+bindsym Mod1+Shift_L exec --no-startup-id "bash -c 'current=$(gsettings get org.gnome.desktop.input-sources current); if [ \"$current\" = \"uint32 0\" ]; then gsettings set org.gnome.desktop.input-sources current 1; else gsettings set org.gnome.desktop.input-sources current 0; fi'"
+
+# Alternative: Ctrl+Shift toggle
+bindsym Ctrl+Shift_L exec --no-startup-id "bash -c 'current=$(gsettings get org.gnome.desktop.input-sources current); if [ \"$current\" = \"uint32 0\" ]; then gsettings set org.gnome.desktop.input-sources current 1; else gsettings set org.gnome.desktop.input-sources current 0; fi'"
+
+# Super+F10 for manual US layout
+bindsym $mod+F10 exec --no-startup-id "gsettings set org.gnome.desktop.input-sources current 0"
+
+# Super+F11 for manual Serbian layout  
+bindsym $mod+F11 exec --no-startup-id "gsettings set org.gnome.desktop.input-sources current 1"

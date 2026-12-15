@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+# AltGr + minus = en dash (–), AltGr + Shift + minus = em dash (—).
+# rs latin/yz: minus je <AB10> (Group2/3); menja se samo redosled emdash/endash.
+# us: minus je <AE11> (Group1); desni Alt postaje AltGr i u us grupi.
+# Desni Alt ide iz Mod1 u Mod5, inače nosi i Alt pa Electron vidi Alt prečicu i ne upisuje znak.
+# xmodmap ne može ovo bez kvarenja rs rasporeda (prepisuje Group2).
+# GNOME povremeno ponovo učita keymap, pa --watch čeka MappingNotify i ponovo primeni izmenu.
+import os
+import re
+import subprocess
+import sys
+import time
+
+display = os.environ.get("DISPLAY", ":0")
+dashes = "minus, underscore, endash, emdash"
+
+
+def patch_key(text, name, gtype, groups):
+    m = re.search(r"(\n\s*key <%s> \{)(.*?)(\n\s*\};)" % name, text, re.S)
+    if not m:
+        raise SystemExit("key <%s> nije nađen" % name)
+    body = m.group(2)
+    for g, syms in groups.items():
+        body = re.sub(r"\n\s*type\[group%d\]=[^\n]*" % g, "", body)
+        body = re.sub(r"symbols\[Group%d\]= \[[^\]]*\]" % g, "symbols[Group%d]= [ %s ]" % (g, syms), body)
+        body = '\n        type[group%d]= "%s",' % (g, gtype) + body
+    return text[:m.start()] + m.group(1) + body + m.group(3) + text[m.end():]
+
+
+def apply():
+    km = subprocess.run(["xkbcomp", "-xkb", display, "-"],
+                        capture_output=True, text=True, check=True).stdout
+    ab10 = re.search(r"key <AB10> \{.*?\};", km, re.S).group(0)
+    ae11 = re.search(r"key <AE11> \{.*?\};", km, re.S).group(0)
+    endash = r"symbols\[Group%d\]= \[\s*minus,\s*underscore,\s*endash"
+    if (re.search(endash % 2, ab10) and re.search(endash % 1, ae11)
+            and "modifier_map Mod5 { <RALT> };" in km):
+        return
+    km = patch_key(km, "AB10", "FOUR_LEVEL", {2: dashes, 3: dashes})
+    km = patch_key(km, "AE11", "FOUR_LEVEL", {1: dashes})
+    km = patch_key(km, "RALT", "ONE_LEVEL", {1: "ISO_Level3_Shift"})
+    km = km.replace("modifier_map Mod1 { <RALT> };", "modifier_map Mod5 { <RALT> };")
+    subprocess.run(["xkbcomp", "-w", "0", "-", display], input=km, text=True, check=True)
+
+
+def try_apply(attempts=1):
+    # pri prijavi GNOME još postavlja raspored pa xkbcomp ume da padne; pokušaj ponovo
+    for i in range(attempts):
+        try:
+            apply()
+            return True
+        except Exception as e:
+            print("dash-key:", e, file=sys.stderr)
+            if i + 1 < attempts:
+                time.sleep(2)
+    return False
+
+
+if "--watch" not in sys.argv:
+    sys.exit(0 if try_apply() else 1)
+
+# jedna instanca: exec_always pokreće novu na svaki i3 restart
+pidfile = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "dash-key.pid")
+try:
+    old = int(open(pidfile).read())
+    if "dash-key" in open("/proc/%d/cmdline" % old).read():
+        os.kill(old, 15)
+except (OSError, ValueError):
+    pass
+with open(pidfile, "w") as f:
+    f.write(str(os.getpid()))
+
+try_apply(attempts=15)
+
+from Xlib import X, display as xdisplay
+d = xdisplay.Display()
+while True:
+    if d.next_event().type == X.MappingNotify:
+        time.sleep(0.3)
+        while d.pending_events():
+            d.next_event()
+        try_apply(attempts=3)

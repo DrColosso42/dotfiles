@@ -1,0 +1,2 @@
+# Add bottom gap for bar to prevent window overlap
+gaps bottom 3

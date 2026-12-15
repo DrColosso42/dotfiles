@@ -1,0 +1,7 @@
+# CPU Temperature indicator
+#
+# Displays current CPU package temperature with color coding
+[cpu-temp]
+command=$HOME/.config/regolith3/i3xrocks/scripts/cpu-temp
+interval=5
+markup=pango

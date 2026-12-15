@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Nautilus Desktop Support
+Exec=nautilus --no-default-window
+Hidden=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+StartupNotify=false
+Comment=Provides desktop integration and context menus for Regolith

@@ -1,0 +1,6 @@
+#!/bin/sh
+profile=balanced
+for supply in /sys/class/power_supply/*; do
+    [ "$(cat "$supply/type" 2>/dev/null)" = Mains ] && [ "$(cat "$supply/online" 2>/dev/null)" = 1 ] && profile=performance
+done
+echo "$profile" > /sys/firmware/acpi/platform_profile

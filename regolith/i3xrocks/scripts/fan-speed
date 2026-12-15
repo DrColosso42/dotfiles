@@ -1,0 +1,32 @@
+#!/bin/bash
+# Fan speed blocklet za Regolith — čita /proc/acpi/ibm/fan (stabilno, ne hwmonN)
+# Boja: žuto kad je glasno (>=5000), crveno kad je disengaged/full-speed.
+
+LABEL_COLOR=${label_color:-$(xrescat i3xrocks.label.color "#7B8394")}
+VALUE_FONT=${font:-$(xrescat i3xrocks.value.font "Source Code Pro Medium 13")}
+VALUE_COLOR=${value_color:-$(xrescat i3xrocks.value.color "white")}
+LABEL_ICON=$(xrescat i3xrocks.label.fan "󰈐")
+BUTTON=${button:-}
+
+FANFILE=/proc/acpi/ibm/fan
+[ -r "$FANFILE" ] || exit 0
+rpm=$(awk '/^speed:/{print $2}' "$FANFILE" 2>/dev/null)
+level=$(awk '/^level:/{print $2}' "$FANFILE" 2>/dev/null)
+[ -z "$rpm" ] && rpm=0
+
+if [ "$level" = "disengaged" ] || [ "$level" = "full-speed" ]; then
+    VALUE_COLOR="#FF5555"      # max hlađenje
+elif [ "$rpm" -ge 5000 ] 2>/dev/null; then
+    VALUE_COLOR="#FFFF55"      # glasno
+fi
+
+ICON_SPAN="<span font_desc=\"${VALUE_FONT}\" color=\"${LABEL_COLOR}\">${LABEL_ICON}</span>"
+VALUE_SPAN="<span font_desc=\"${VALUE_FONT}\" color=\"${VALUE_COLOR}\"> ${rpm}</span>"
+echo "${ICON_SPAN}${VALUE_SPAN}"
+echo "${ICON_SPAN}"   # short text
+
+# klik -> otvori senzore/monitor
+if [[ "x${BUTTON}" == "x1" ]]; then
+    ACTION=$(xrescat i3xrocks.action.fan-speed "/usr/bin/gnome-system-monitor --class=floating_window --show-resources-tab")
+    /usr/bin/i3-msg -q exec "$ACTION"
+fi

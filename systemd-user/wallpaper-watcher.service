@@ -1,0 +1,13 @@
+[Unit]
+Description=Restore wallpaper on RandR screen change (nitrogen)
+After=graphical-session.target nitrogen.service
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.local/bin/wallpaper-restore-watcher.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

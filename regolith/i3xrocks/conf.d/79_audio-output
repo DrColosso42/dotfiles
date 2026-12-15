@@ -1,0 +1,5 @@
+[audio-output]
+command=$HOME/.config/regolith3/i3xrocks/scripts/audio-output
+interval=5
+signal=11
+markup=pango

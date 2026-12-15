@@ -1,0 +1,2 @@
+# Set GTK dark theme
+exec_always --no-startup-id systemctl --user set-environment GTK_THEME=Adwaita:dark

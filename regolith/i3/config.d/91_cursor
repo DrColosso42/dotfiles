@@ -1,0 +1,2 @@
+# Set root window cursor to normal size
+exec_always --no-startup-id xsetroot -cursor_name left_ptr

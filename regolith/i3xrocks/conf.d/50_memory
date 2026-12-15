@@ -1,0 +1,4 @@
+# Memory
+[memory]
+command=$HOME/.config/regolith3/i3xrocks/scripts/memory
+interval=10

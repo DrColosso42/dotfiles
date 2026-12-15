@@ -1,0 +1,13 @@
+[Unit]
+Description=i3 Chromium/Brave tab-drag floating fix
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.local/bin/i3-chrome-tab-dragging.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

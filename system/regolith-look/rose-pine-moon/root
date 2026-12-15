@@ -1,0 +1,92 @@
+! --------------------------------------------
+! -- This file is in the Xresource file format
+! --------------------------------------------
+
+! --------------------------------------------
+! -- Look name
+! --------------------------------------------
+
+regolith.look: rose-pine-moon
+
+! --------------------------------------------
+! -- Wallpaper
+! --------------------------------------------
+
+regolith.wallpaper.file:
+regolith.wallpaper.options:
+
+regolith.wallpaper.color.primary: #232136
+regolith.wallpaper.color.secondary: #2a273f
+regolith.wallpaper.color.shading.type: vertical
+
+! --------------------------------------------
+! -- Lockscreen Wallpaper
+! --------------------------------------------
+
+regolith.lockscreen.wallpaper.file:
+regolith.lockscreen.wallpaper.options:
+
+regolith.lockscreen.wallpaper.color.primary: #232136
+regolith.lockscreen.wallpaper.color.secondary:
+regolith.lockscreen.wallpaper.color.shading.type:
+
+! --------------------------------------------
+! -- Theme elements
+! --------------------------------------------
+
+gtk.theme_name: Adwaita-dark
+gtk.icon_theme_name: Arc
+
+! --------------------------------------------
+! -- Compositor Config
+! --------------------------------------------
+
+regolith.compositor.picom.config: /usr/share/regolith-look/rose-pine-moon/picom.conf
+
+! --------------------------------------------
+! -- Fonts
+! --------------------------------------------
+
+#define gtk_font_name JetBrains Mono 12
+#define gtk_document_font_name Sans 12
+#define gtk_monospace_font_name JetBrains Mono 12
+
+gtk.font_name: gtk_font_name
+gtk.document_font_name: gtk_document_font_name
+gtk.monospace_font_name: gtk_monospace_font_name
+
+! --------------------------------------------
+! -- Colors (Rose Pine Moon)
+! --------------------------------------------
+
+#define color_base03   #232136
+#define color_base02   #2a273f
+#define color_base01   #393552
+#define color_base00   #6e6a86
+#define color_base0    #908caa
+#define color_base1    #e0def4
+#define color_base2    #e0def4
+#define color_base3    #e0def4
+#define color_yellow   #f6c177
+#define color_orange   #ea9a97
+#define color_red      #eb6f92
+#define color_magenta  #c4a7e7
+#define color_violet   #c4a7e7
+#define color_blue     #3e8fb0
+#define color_cyan     #9ccfd8
+#define color_green    #3e8fb0
+#define color_nord4    #44415a
+
+! --------------------------------------------
+! -- Component resources
+! --------------------------------------------
+
+#include "/usr/share/regolith-look/rose-pine-moon/i3xrocks"
+#include "/usr/share/regolith-look/rose-pine-moon/wm"
+#include "/usr/share/regolith-look/rose-pine-moon/gnome-terminal"
+
+! --------------------------------------------
+! -- Loader Path
+! --------------------------------------------
+
+regolith.look.loader: /usr/share/regolith-look/default_loader.sh

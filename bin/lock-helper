@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+# Dok je ekran zaključan (gnome-flashback, org.gnome.ScreenSaver):
+# - monitori se gase odmah i ponovo posle 30 s mirovanja; miš/tastatura ih pale
+# - media tasteri (zvuk, mikrofon, play/pause/next/prev) rade i dalje i ne bude monitore
+#   (X ih ipak probudi pre nego što vidimo taster, pa se odmah ponovo gase po puštanju)
+# Lock ekran drži grab tastature pa gsd-media-keys ne dobija tastere; XI2 raw događaji
+# stižu i pod tuđim grabom. Gleda se samo keycode media tastera, ništa se ne čuva.
+import os
+import re
+import struct
+import subprocess
+import sys
+import time
+
+from gi.repository import Gio, GLib
+from Xlib import XK, display
+from Xlib.ext import dpms, ge, xinput
+
+LOCKED_DPMS_OFF = 30  # s mirovanja dok je zaključano, pa se monitori ponovo gase
+POLL_MS = 200         # koliko često se gleda da li su monitori ugašeni dok je zaključano
+
+d = display.Display()
+bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+locked = False
+saved_dpms = None
+keymap = {}
+last_off = 0.0        # poslednji put kad su monitori viđeni ugašeni
+reoff_keys = set()    # media tasteri pritisnuti dok su monitori bili ugašeni
+
+
+def sh(*args):
+    subprocess.run(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def volume_step():
+    try:
+        return Gio.Settings.new("org.gnome.settings-daemon.plugins.media-keys").get_int("volume-step")
+    except Exception:
+        return 5
+
+
+def mpris(method):
+    names = bus.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
+                          "ListNames", None, None, 0, -1, None).unpack()[0]
+    players = [n for n in names if n.startswith("org.mpris.MediaPlayer2.")]
+    if not players:
+        return
+
+    def status(n):
+        try:
+            return bus.call_sync(n, "/org/mpris/MediaPlayer2", "org.freedesktop.DBus.Properties", "Get",
+                                 GLib.Variant("(ss)", ("org.mpris.MediaPlayer2.Player", "PlaybackStatus")),
+                                 None, 0, 500, None).unpack()[0]
+        except GLib.Error:
+            return ""
+
+    player = next((n for n in players if status(n) == "Playing"), players[0])
+    bus.call(player, "/org/mpris/MediaPlayer2", "org.mpris.MediaPlayer2.Player", method,
+             None, None, 0, 1000, None, None)
+
+
+ACTIONS = {
+    "XF86_AudioRaiseVolume": lambda: sh("wpctl", "set-volume", "-l", "1.0", "@DEFAULT_AUDIO_SINK@", "%d%%+" % volume_step()),
+    "XF86_AudioLowerVolume": lambda: sh("wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "%d%%-" % volume_step()),
+    "XF86_AudioMute": lambda: sh("wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"),
+    "XF86_AudioMicMute": lambda: sh("wpctl", "set-mute", "@DEFAULT_AUDIO_SOURCE@", "toggle"),
+    "XF86_AudioPlay": lambda: mpris("PlayPause"),
+    "XF86_AudioPause": lambda: mpris("PlayPause"),
+    "XF86_AudioStop": lambda: mpris("Stop"),
+    "XF86_AudioNext": lambda: mpris("Next"),
+    "XF86_AudioPrev": lambda: mpris("Previous"),
+}
+
+
+def load_keymap():
+    XK.load_keysym_group("xf86")
+    keymap.clear()
+    for name, action in ACTIONS.items():
+        for code, _ in d.keysym_to_keycodes(XK.string_to_keysym(name)):
+            keymap.setdefault(code, action)
+
+
+def get_dpms():
+    out = subprocess.run(["xset", "q"], capture_output=True, text=True).stdout
+    m = re.search(r"Standby:\s*(\d+)\s+Suspend:\s*(\d+)\s+Off:\s*(\d+)", out)
+    return m.groups() if m else ("0", "0", "0")
+
+
+def force_off():
+    global last_off
+    if locked:
+        sh("xset", "dpms", "force", "off")
+        last_off = time.monotonic()
+    return False
+
+
+def poll_dpms():
+    global last_off
+    if not locked:
+        return False
+    if d.dpms_info().power_level != dpms.DPMSModeOn:
+        last_off = time.monotonic()
+    return True
+
+
+def on_active(conn, sender, path, iface, signal, params):
+    global locked, saved_dpms
+    active = params.unpack()[0]
+    if active and not locked:
+        locked = True
+        load_keymap()
+        saved_dpms = get_dpms()
+        sh("xset", "dpms", "0", "0", str(LOCKED_DPMS_OFF))
+        # sačekaj da se puste tasteri prečice za zaključavanje, inače odmah probude monitor
+        GLib.timeout_add(1500, force_off)
+        GLib.timeout_add(POLL_MS, poll_dpms)
+    elif not active and locked:
+        locked = False
+        reoff_keys.clear()
+        sh("xset", "dpms", *(saved_dpms or ("0", "0", "0")))
+
+
+def on_x(fd, cond):
+    while d.pending_events():
+        e = d.next_event()
+        if not (locked and e.type == ge.GenericEventCode):
+            continue
+        # XIRawEvent: deviceid(2) time(4) detail(4) ...
+        code = struct.unpack_from("=I", e.data, 6)[0]
+        action = keymap.get(code)
+        if not action:
+            continue
+        if e.evtype == xinput.RawKeyPress:
+            # X je monitor već probudio; ako je do malopre bio ugašen, ugasi ga po puštanju tastera
+            if time.monotonic() - last_off < 2.5 * POLL_MS / 1000:
+                reoff_keys.add(code)
+            try:
+                action()
+            except Exception as ex:
+                print("lock-helper:", ex, file=sys.stderr)
+        elif e.evtype == xinput.RawKeyRelease and code in reoff_keys:
+            reoff_keys.discard(code)
+            force_off()
+    return True
+
+
+# jedna instanca: exec_always pokreće novu na svaki i3 restart
+pidfile = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "lock-helper.pid")
+try:
+    old = int(open(pidfile).read())
+    if "lock-helper" in open("/proc/%d/cmdline" % old).read():
+        os.kill(old, 15)
+except (OSError, ValueError):
+    pass
+with open(pidfile, "w") as f:
+    f.write(str(os.getpid()))
+
+# raw događaji pod tuđim grabom stižu tek od XI 2.1; python-xlib sam traži 2.0
+xinput.XIQueryVersion(display=d.display, opcode=d.display.get_extension_major(xinput.extname),
+                      major_version=2, minor_version=2)
+d.screen().root.xinput_select_events([(xinput.AllMasterDevices,
+                                       xinput.RawKeyPressMask | xinput.RawKeyReleaseMask)])
+d.flush()
+load_keymap()
+
+bus.signal_subscribe("org.gnome.ScreenSaver", "org.gnome.ScreenSaver", "ActiveChanged",
+                     "/org/gnome/ScreenSaver", None, 0, on_active)
+GLib.io_add_watch(d.fileno(), GLib.IO_IN, on_x)
+GLib.MainLoop().run()

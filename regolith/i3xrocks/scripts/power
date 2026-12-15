@@ -1,0 +1,56 @@
+#!/bin/bash
+# Power consumption blocklet for Regolith
+# Shows current power consumption and charging wattage
+
+LABEL_COLOR=${label_color:-$(xrescat i3xrocks.label.color "#7B8394")}
+VALUE_FONT=${font:-$(xrescat i3xrocks.value.font "Source Code Pro Medium 13")}
+VALUE_COLOR=${value_color:-$(xrescat i3xrocks.value.color "white")}
+BUTTON=${button:-}
+
+# Get power consumption in watts
+get_power_consumption() {
+    local power_uw=0
+    local status=""
+    
+    # Check if battery exists
+    if [ -f /sys/class/power_supply/BAT0/power_now ]; then
+        power_uw=$(cat /sys/class/power_supply/BAT0/power_now 2>/dev/null || echo 0)
+        status=$(cat /sys/class/power_supply/BAT0/status 2>/dev/null || echo "Unknown")
+    else
+        echo ""
+        exit 0
+    fi
+    
+    # Convert microwatts to watts (divide by 1,000,000)
+    local power_w=$(echo "scale=1; $power_uw / 1000000" | bc)
+    
+    # Determine icon and formatting based on status
+    if [ "$status" = "Charging" ]; then
+        LABEL_ICON=$(xrescat i3xrocks.label.up "⬆")
+        DIRECTION="+"
+    elif [ "$status" = "Discharging" ]; then
+        LABEL_ICON=$(xrescat i3xrocks.label.dn "⬇")
+        DIRECTION="-"
+    else
+        LABEL_ICON=""
+        DIRECTION=""
+    fi
+    
+    # Format output
+    if [ -n "$LABEL_ICON" ]; then
+        ICON_SPAN="<span font_desc=\"${VALUE_FONT}\" color=\"${LABEL_COLOR}\">${LABEL_ICON}</span>"
+    else
+        ICON_SPAN=""
+    fi
+    VALUE_SPAN="<span font_desc=\"${VALUE_FONT}\" color=\"${VALUE_COLOR}\"> ${DIRECTION}${power_w}W</span>"
+    
+    echo "${ICON_SPAN}${VALUE_SPAN}"
+}
+
+get_power_consumption
+
+# Handle click action
+if [[ "x${BUTTON}" == "x1" ]]; then
+    ACTION=$(xrescat i3xrocks.action.power "regolith-control-center power")
+    /usr/bin/i3-msg -q exec "$ACTION"
+fi

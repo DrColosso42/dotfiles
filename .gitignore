@@ -1,0 +1,37 @@
+# Secrets and credentials
+.credentials.json
+*.key
+*.pem
+id_rsa
+id_dsa
+
+# Private SSH keys (keep only .pub files)
+ssh/id_*
+!ssh/*.pub
+
+# Claude Code sensitive data
+claude/.credentials.json
+claude/history.jsonl
+claude/cache/
+claude/debug/
+claude/file-history/
+
+# Neovim runtime
+nvim/.netrwhist
+nvim/lazy-lock.json
+
+# Backup files
+*.bak
+*.backup
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+claude/
+ssh/

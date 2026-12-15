@@ -1,0 +1,3 @@
+# Remove titlebar/border from Firefox
+for_window [class="firefox"] border pixel 1
+for_window [class="Firefox"] border pixel 1

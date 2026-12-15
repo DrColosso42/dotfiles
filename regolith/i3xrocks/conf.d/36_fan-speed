@@ -1,0 +1,5 @@
+# Fan speed (RPM) iz /proc/acpi/ibm/fan
+[fan-speed]
+command=$HOME/.config/regolith3/i3xrocks/scripts/fan-speed
+interval=3
+markup=pango

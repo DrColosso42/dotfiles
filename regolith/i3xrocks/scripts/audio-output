@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+import html
+import json
+import os
+import subprocess
+import sys
+
+REFRESH_SIGNAL = 11
+ICON_HEADSET = ""
+ICON_MONITOR = ""
+ICON_SPEAKER = ""
+BAR_LABEL_LIMIT = 18
+LABEL_OVERRIDES = {"Speaker + Headphones": "Laptop"}
+
+
+def xresource(name, fallback):
+    result = subprocess.run(["xrescat", name, fallback], capture_output=True, text=True)
+    return result.stdout.strip() or fallback
+
+
+def merged_dump_batches(dump):
+    decoder = json.JSONDecoder()
+    objects_by_id = {}
+    position = 0
+    while True:
+        while position < len(dump) and dump[position].isspace():
+            position += 1
+        if position >= len(dump):
+            break
+        try:
+            batch, position = decoder.raw_decode(dump, position)
+        except json.JSONDecodeError:
+            break
+        for obj in batch:
+            if "info" in obj and obj["info"] is None:
+                objects_by_id.pop(obj["id"], None)
+            else:
+                objects_by_id[obj["id"]] = obj
+    return list(objects_by_id.values())
+
+
+def pipewire_objects():
+    return merged_dump_batches(subprocess.run(["pw-dump"], capture_output=True, text=True).stdout)
+
+
+def default_sink_name(objects):
+    for obj in objects:
+        if obj.get("props", {}).get("metadata.name") != "default":
+            continue
+        for entry in obj.get("metadata", []):
+            if entry.get("key") == "default.audio.sink":
+                return entry.get("value", {}).get("name")
+    return None
+
+
+def unplugged_profile_devices(objects):
+    unplugged = {}
+    for obj in objects:
+        routes = obj.get("info", {}).get("params", {}).get("EnumRoute")
+        if not routes:
+            continue
+        availability = {}
+        for route in routes:
+            if route.get("direction") != "Output":
+                continue
+            for profile_device in route.get("devices", []):
+                availability.setdefault(profile_device, []).append(route.get("available"))
+        unplugged[obj["id"]] = {
+            profile_device
+            for profile_device, states in availability.items()
+            if all(state == "no" for state in states)
+        }
+    return unplugged
+
+
+def sink_label(props):
+    label = props.get("node.nick") or props.get("node.description") or props.get("node.name", "?")
+    return LABEL_OVERRIDES.get(label, label.removesuffix(" Analog Stereo"))
+
+
+def sink_icon(props, label):
+    name = props.get("node.name", "")
+    if props.get("device.api") == "bluez5" or ".usb-" in name:
+        return ICON_HEADSET
+    if "HDMI" in label:
+        return ICON_MONITOR
+    return ICON_SPEAKER
+
+
+def output_sinks(objects):
+    unplugged = unplugged_profile_devices(objects)
+    sinks = []
+    for obj in objects:
+        props = obj.get("info", {}).get("props", {})
+        if props.get("media.class") != "Audio/Sink":
+            continue
+        if props.get("card.profile.device") in unplugged.get(props.get("device.id"), set()):
+            continue
+        label = sink_label(props)
+        sinks.append(
+            {
+                "id": obj["id"],
+                "name": props.get("node.name"),
+                "label": label,
+                "icon": sink_icon(props, label),
+            }
+        )
+    return sinks
+
+
+def position_of(sinks, sink_name):
+    return next((index for index, sink in enumerate(sinks) if sink["name"] == sink_name), None)
+
+
+def activate(sink):
+    subprocess.run(["wpctl", "set-default", str(sink["id"])])
+
+
+def refresh_bar():
+    subprocess.run(["pkill", f"-RTMIN+{REFRESH_SIGNAL}", "-x", "i3xrocks"])
+
+
+def choose_from_menu(sinks, current):
+    rows = "\n".join(f"{sink['icon']}  {sink['label']}" for sink in sinks)
+    active_row = position_of(sinks, current)
+    command = [
+        "rofi", "-dmenu", "-i", "-no-custom",
+        "-p", "Izlaz",
+        "-format", "i",
+        "-l", str(len(sinks)),
+        "-monitor", "-3",
+        "-theme-str", "window { location: north west; anchor: south east; width: 24em; }",
+    ]
+    if active_row is not None:
+        command += ["-selected-row", str(active_row), "-a", str(active_row)]
+    result = subprocess.run(command, input=rows, capture_output=True, text=True)
+    choice = result.stdout.strip()
+    if result.returncode != 0 or not choice.isdigit():
+        return None
+    return sinks[int(choice)]
+
+
+def open_menu_detached():
+    subprocess.Popen(
+        [os.path.abspath(sys.argv[0]), "--menu"],
+        start_new_session=True,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+
+
+def next_sink(sinks, current):
+    current_row = position_of(sinks, current)
+    if current_row is None:
+        return sinks[0]
+    return sinks[(current_row + 1) % len(sinks)]
+
+
+def shortened(label):
+    if len(label) <= BAR_LABEL_LIMIT:
+        return label
+    return label[: BAR_LABEL_LIMIT - 1] + "…"
+
+
+def print_block(sinks, current):
+    label_color = os.environ.get("label_color") or xresource("i3xrocks.label.color", "#7B8394")
+    value_color = os.environ.get("color") or xresource("i3xrocks.value.color", "white")
+    value_font = os.environ.get("font") or xresource("i3xrocks.value.font", "Source Code Pro Medium 13")
+    row = position_of(sinks, current)
+    icon = sinks[row]["icon"] if row is not None else ICON_SPEAKER
+    label = sinks[row]["label"] if row is not None else "nema izlaza"
+    icon_span = f'<span color="{label_color}" font_desc="{value_font}">{icon}</span>'
+    label_span = f'<span color="{value_color}" font_desc="{value_font}"> {html.escape(shortened(label))}</span>'
+    print(icon_span + label_span)
+    print(icon_span)
+
+
+def run_menu():
+    objects = pipewire_objects()
+    sinks = output_sinks(objects)
+    if not sinks:
+        return
+    chosen = choose_from_menu(sinks, default_sink_name(objects))
+    if chosen:
+        activate(chosen)
+        refresh_bar()
+
+
+def run_block():
+    objects = pipewire_objects()
+    sinks = output_sinks(objects)
+    current = default_sink_name(objects)
+    button = os.environ.get("BLOCK_BUTTON", "")
+    if button == "1" and sinks:
+        open_menu_detached()
+    if button == "3" and sinks:
+        chosen = next_sink(sinks, current)
+        activate(chosen)
+        current = chosen["name"]
+    print_block(sinks, current)
+
+
+if __name__ == "__main__":
+    if "--menu" in sys.argv:
+        run_menu()
+    else:
+        run_block()

@@ -1,0 +1,10 @@
+[Unit]
+Description=Platform profile po napajanju
+After=multi-user.target suspend.target hibernate.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/ac-profile
+
+[Install]
+WantedBy=multi-user.target suspend.target hibernate.target

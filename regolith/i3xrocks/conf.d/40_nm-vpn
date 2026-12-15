@@ -1,0 +1,5 @@
+# nm-vpn — prikazuje on/off (ne ime profila)
+[nm-vpn]
+command=$HOME/.config/regolith3/i3xrocks/scripts/nm-vpn
+interval=5
+markup=pango

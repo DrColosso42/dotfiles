@@ -1,0 +1,2 @@
+# AltGr+minus = en dash, AltGr+Shift+minus = em dash (vidi ~/.local/bin/dash-key)
+exec_always --no-startup-id ~/.local/bin/dash-key --watch
